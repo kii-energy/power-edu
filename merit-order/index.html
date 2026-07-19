@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電気の値段はどう決まる? — メリットオーダー体験</title>
+<meta name="description" content="需要と燃料価格のスライダーを動かして、電力市場の価格が「メリットオーダー」で決まる仕組みを体験できる教育用ページです。">
+<meta property="og:title" content="電気の値段はどう決まる? — メリットオーダー体験">
+<meta property="og:description" content="スライダーを動かすと電気の市場価格が変わる。メリットオーダーの仕組みを遊んで学べる教材ページ。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:url" content="https://kii-energy.github.io/power-edu/merit-order/">
+<link rel="canonical" href="https://kii-energy.github.io/power-edu/merit-order/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+ --bg:#ffffff; --chart-bg:#fcfcfb; --text:#1c1c1a; --text2:#52514e; --muted:#898781;
+ --grid:#e1e0d9; --axis:#c3c2b7; --border:#e4e2db; --hl:#fbf3e0; --alert:#d03b3b;
+ --f-re:#008300; --f-hy:#2a78d6; --f-nu:#4a3aa7; --f-co:#898781; --f-lng:#eb6834; --f-oil:#e34948;
+}
+@media (prefers-color-scheme: dark){
+ :root{
+  --bg:#141413; --chart-bg:#1a1a19; --text:#f5f4ef; --text2:#c3c2b7; --muted:#898781;
+  --grid:#2c2c2a; --axis:#383835; --border:#33322f; --hl:#33290f; --alert:#e66767;
+  --f-hy:#3987e5; --f-nu:#9085e9; --f-lng:#d95926; --f-oil:#e66767;
+ }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;line-height:1.7}
+main{max-width:720px;margin:0 auto;padding:28px 16px 40px}
+h1{font-size:26px;font-weight:600;margin:0 0 8px;line-height:1.4}
+.lead{font-size:15px;color:var(--text2);margin:0 0 24px}
+.readout{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.readout .label{font-size:14px;color:var(--text2)}
+.price{font-size:clamp(34px,8vw,44px);font-weight:600;font-variant-numeric:tabular-nums}
+.setter{display:inline-flex;align-items:center;gap:7px;font-size:14px}
+.chip{width:11px;height:11px;border-radius:3px;background:var(--f-lng);display:inline-block}
+.alert{display:none;align-items:center;gap:8px;font-size:14px;color:var(--alert);font-weight:600;margin:2px 0 0}
+figure{margin:14px 0 6px}
+svg{display:block;width:100%;height:auto}
+.controls{margin:14px 0 6px}
+.ctl{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.ctl label{font-size:14px;color:var(--text2);min-width:9.5em}
+.ctl input[type=range]{flex:1;accent-color:var(--f-lng);min-width:0}
+.ctl output{font-size:15px;font-weight:600;min-width:4.6em;text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:480px){
+ .ctl{flex-wrap:wrap;gap:4px 12px}
+ .ctl label{min-width:0;flex-basis:100%}
+}
+.legend{display:flex;flex-wrap:wrap;gap:12px 16px;font-size:12.5px;color:var(--text2);margin:6px 0 20px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:0 0 18px}
+th{font-size:12px;color:var(--muted);font-weight:600;text-align:left;padding:6px 8px;border-bottom:1px solid var(--axis)}
+td{padding:6px 8px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+th.num,td.num{text-align:right}
+tr.off td{color:var(--muted)}
+tr.off .pchip{opacity:.35}
+tr.marg td{background:var(--hl);font-weight:600}
+.pchip{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:7px}
+.try{background:var(--chart-bg);border:1px solid var(--border);border-radius:10px;padding:12px 16px;font-size:14px;color:var(--text2);margin:0 0 26px}
+.try p{margin:0 0 4px;font-weight:600;color:var(--text)}
+.try ul{margin:0;padding-left:1.3em}
+footer{border-top:1px solid var(--border);padding-top:14px;font-size:12.5px;color:var(--muted)}
+footer p{margin:0 0 6px}
+</style>
+</head>
+<body>
+<main>
+<h1>電気の値段はどう決まる?</h1>
+<p class="lead">電力市場では、発電所を燃料費の安い順に並べ、需要を満たすところまで順番に稼働させます。最後に稼働した発電所のコストがその時間の市場価格になる — この仕組みを「メリットオーダー」と呼びます。下のスライダーを動かして体験してみてください。</p>
+
+<div class="readout" aria-live="polite">
+ <span class="label">約定価格</span>
+ <span class="price" id="price">¥15.0</span>
+ <span class="label">/kWh</span>
+ <span class="setter"><span class="chip" id="chip"></span><span class="label">価格を決めている電源:</span><strong id="setter">LNG(CC)</strong></span>
+</div>
+<p class="alert" id="alert">⚠ 供給不足 — 全電源を動かしても需要に届きません(実際の市場では価格が上限に張り付きます)</p>
+
+<figure>
+<svg id="chart" viewBox="0 0 720 400" role="img" aria-label="メリットオーダー供給曲線のグラフ。横軸は累積供給力(ギガワット)、縦軸は限界費用(円/キロワット時)。需要線と供給曲線の交点が約定価格を示す"></svg>
+</figure>
+
+<div class="controls">
+<div class="ctl">
+ <label for="d">需要</label>
+ <input type="range" id="d" min="4" max="14" step="0.1" value="10">
+ <output id="dv">10.0 GW</output>
+</div>
+<div class="ctl">
+ <label for="f">燃料価格(石炭・LNG・石油)</label>
+ <input type="range" id="f" min="0.5" max="2.5" step="0.1" value="1">
+ <output id="fv">×1.0</output>
+</div>
+</div>
+
+<div class="legend" id="legend"></div>
+
+<table>
+<thead><tr><th scope="col">電源</th><th scope="col" class="num">容量 [GW]</th><th scope="col" class="num">限界費用 [円/kWh]</th><th scope="col">状態</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+
+<div class="try">
+<p>試してみよう</p>
+<ul>
+<li>燃料価格を上げると、稼働する順番は変わらないのに約定価格だけが上がるのはなぜ?</li>
+<li>需要を 13 GW より大きくすると何が起きる?</li>
+</ul>
+</div>
+
+<footer>
+<p>本ページは教育用の簡略モデルです。電源データは教科書的な目安値による創作であり、実在の発電所・実際の市場価格を表すものではありません。</p>
+<p>制作記: 準備中 / © 2026 きぃ</p>
+</footer>
+</main>
+<script>
+"use strict";
+const plants=[
+ {n:"太陽光・風力",f:"re",cap:2.0,base:0},
+ {n:"水力",f:"hy",cap:1.0,base:1},
+ {n:"原子力",f:"nu",cap:1.0,base:2},
+ {n:"石炭A",f:"co",cap:1.5,base:9},
+ {n:"石炭B",f:"co",cap:1.0,base:11},
+ {n:"LNG(高効率CC)",f:"lng",cap:2.0,base:13},
+ {n:"LNG(CC)",f:"lng",cap:2.0,base:15},
+ {n:"LNG(汽力)",f:"lng",cap:1.5,base:19},
+ {n:"石油A",f:"oil",cap:1.0,base:30},
+ {n:"石油B",f:"oil",cap:0.5,base:45}
+];
+const FUEL={re:"再エネ",hy:"水力",nu:"原子力",co:"石炭",lng:"LNG",oil:"石油"};
+const FOSSIL={co:1,lng:1,oil:1};
+const TOTAL=plants.reduce((s,p)=>s+p.cap,0);
+const XMAX=14,L=48,T=16,W=660,H=340,BASE=T+H;
+const $=id=>document.getElementById(id);
+const dEl=$("d"),fEl=$("f");
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+$("legend").innerHTML=Object.keys(FUEL).map(k=>'<span><i style="background:var(--f-'+k+')"></i>'+FUEL[k]+"</span>").join("");
+function render(){
+ const d=+dEl.value, m=+fEl.value;
+ $("dv").value=d.toFixed(1)+" GW";
+ $("fv").value="×"+m.toFixed(1);
+ const rows=plants.map(p=>({...p,c:p.base*(FOSSIL[p.f]?m:1)}));
+ const ymax=Math.max(60,Math.ceil(rows[rows.length-1].c*1.15/10)*10);
+ const step=ymax>80?20:10;
+ const xs=v=>L+v/XMAX*W, ys=v=>BASE-v/ymax*H;
+ let g='<rect x="'+L+'" y="'+T+'" width="'+W+'" height="'+H+'" rx="8" fill="var(--chart-bg)"/>';
+ for(let t=step;t<=ymax;t+=step) g+='<line x1="'+L+'" x2="'+(L+W)+'" y1="'+ys(t)+'" y2="'+ys(t)+'" stroke="var(--grid)"/><text x="'+(L-7)+'" y="'+(ys(t)+4)+'" text-anchor="end" font-size="12" fill="var(--muted)">'+t+'</text>';
+ for(let t=0;t<=XMAX;t+=2) g+='<text x="'+xs(t)+'" y="'+(BASE+18)+'" text-anchor="middle" font-size="12" fill="var(--muted)">'+t+'</text>';
+ g+='<text x="'+(L-7)+'" y="'+(T-2)+'" text-anchor="end" font-size="12" fill="var(--muted)">円/kWh</text>';
+ g+='<text x="'+(L+W)+'" y="'+(BASE+34)+'" text-anchor="end" font-size="12" fill="var(--muted)">累積供給力 (GW)</text>';
+ let cum=0, marg=null, margIdx=-1;
+ rows.forEach(function(p,i){
+  const x0=xs(cum), x1=xs(cum+p.cap), on=cum<d-1e-9;
+  if(on&&marg===null&&cum+p.cap>=d-1e-9){marg=p;margIdx=i}
+  const h=Math.max(3,p.c/ymax*H);
+  g+='<rect x="'+(x0+1)+'" y="'+(BASE-h)+'" width="'+Math.max(0,x1-x0-2)+'" height="'+h+'" rx="2" fill="var(--f-'+p.f+')" opacity="'+(on?1:0.3)+'"><title>'+esc(p.n)+' '+p.cap.toFixed(1)+'GW ¥'+p.c.toFixed(1)+'/kWh</title></rect>';
+  cum+=p.cap;
+ });
+ const short=d>TOTAL+1e-9;
+ const xd=xs(Math.min(d,XMAX));
+ g+='<line x1="'+xd+'" x2="'+xd+'" y1="'+T+'" y2="'+BASE+'" stroke="var(--text2)" stroke-width="1.5" stroke-dasharray="5 4"/>';
+ const left=xd>L+W*0.55;
+ g+='<text x="'+(xd+(left?-8:8))+'" y="'+(T+14)+'" text-anchor="'+(left?"end":"start")+'" font-size="13" fill="var(--text2)">需要 '+d.toFixed(1)+' GW</text>';
+ if(!short&&marg){
+  const py=Math.max(ys(marg.c),T+14);
+  g+='<circle cx="'+xd+'" cy="'+py+'" r="5" fill="var(--f-'+marg.f+')" stroke="var(--chart-bg)" stroke-width="2.5"/>';
+  g+='<text x="'+(xd+(left?-12:12))+'" y="'+(py-10)+'" text-anchor="'+(left?"end":"start")+'" font-size="15" font-weight="600" fill="var(--text)">¥'+marg.c.toFixed(1)+'</text>';
+ }
+ g+='<line x1="'+L+'" x2="'+(L+W)+'" y1="'+BASE+'" y2="'+BASE+'" stroke="var(--axis)"/>';
+ $("chart").innerHTML=g;
+ let cum2=0;
+ $("tbody").innerHTML=rows.map(function(p,i){
+  const on=cum2<d-1e-9; cum2+=p.cap;
+  const cls=(i===margIdx&&!short)?"marg":(on?"":"off");
+  const st=(i===margIdx&&!short)?"★ 価格決定":(on?"稼働中":"待機");
+  return '<tr class="'+cls+'"><td><span class="pchip" style="background:var(--f-'+p.f+')"></span>'+esc(p.n)+'</td><td class="num">'+p.cap.toFixed(1)+'</td><td class="num">'+p.c.toFixed(1)+'</td><td>'+st+'</td></tr>';
+ }).join("");
+ $("alert").style.display=short?"flex":"none";
+ $("price").textContent=short?"—":"¥"+marg.c.toFixed(1);
+ $("setter").textContent=short?"—":marg.n;
+ $("chip").style.background=short?"var(--muted)":"var(--f-"+marg.f+")";
+}
+dEl.addEventListener("input",render);
+fEl.addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
